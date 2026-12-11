@@ -18,6 +18,7 @@
 ├── 知乎/  文创平台/  项目助手/   # 各项目截图
 ├── 华南理工大学国际校区.jpg 等  # 教育背景插图
 ├── Dockerfile / nginx.conf # 仅“云托管（CloudRun）”方案才需要，静态托管可忽略
+├── tools/preview.mjs       # 本地预览用静态服务器
 ├── .gitignore
 └── README.md
 ```
