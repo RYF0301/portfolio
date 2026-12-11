@@ -1174,7 +1174,7 @@
             <p class="ml-auto shrink-0 whitespace-nowrap text-[10px] sm:text-xs font-medium text-slate-400">2026.11</p>
           </header>
           <div class="mb-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-950 shadow-sm">
-            <video id="projectDemoVideo" class="block w-full aspect-video object-contain" controls autoplay muted loop playsinline preload="metadata" poster="assets/videos/新版字幕封面.jpg" aria-label="项目演示视频：新版字幕">
+            <video id="projectDemoVideo" class="block w-full aspect-video object-contain" controls muted loop playsinline preload="none" poster="assets/videos/新版字幕封面.jpg" aria-label="项目演示视频：新版字幕">
               <source src="assets/videos/新版字幕.web.mp4" type="video/mp4" />
               你的浏览器不支持视频播放，可<a href="assets/videos/新版字幕.web.mp4">打开演示视频</a>。
             </video>
@@ -2464,6 +2464,56 @@
 
       // Initialize screen with default latched mode (skills)
       renderScreen("ready");
+    })();
+  </script>
+
+  <script>
+    // ===== 项目演示视频：滚到知乎项目卡片时自动播放，离开即暂停 =====
+    (() => {
+      const video = document.getElementById("projectDemoVideo");
+      if (!video) return;
+
+      // 自动播放交给可见性判断，避免首屏就在后台下载整段视频
+      video.removeAttribute("autoplay");
+
+      let inView = false;
+      let userPaused = false;   // 用户自己点了暂停，就不要替他恢复
+      let autoPauseAt = 0;      // 记录我们主动暂停的时刻，用于和用户操作区分
+
+      const pauseByScroll = () => {
+        autoPauseAt = performance.now();
+        if (!video.paused) video.pause();
+      };
+
+      const playByScroll = () => {
+        if (userPaused || !video.paused) return;
+        const p = video.play();
+        if (p && typeof p.catch === "function") p.catch(() => {}); // 自动播放被拦截时静默失败
+      };
+
+      // 区分「用户按了暂停」和「滚出视口自动暂停」
+      video.addEventListener("pause", () => {
+        if (performance.now() - autoPauseAt > 400) userPaused = true;
+      });
+      video.addEventListener("play", () => { userPaused = false; });
+
+      if (!("IntersectionObserver" in window)) return;
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          inView = entry.isIntersecting;
+          if (inView) playByScroll();
+          else pauseByScroll();
+        });
+      }, { threshold: 0.5 });
+
+      observer.observe(video);
+
+      // 切到别的标签页 / 最小化时也暂停，回来若仍在视口内继续
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pauseByScroll();
+        else if (inView) playByScroll();
+      });
     })();
   </script>
 </body>

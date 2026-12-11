@@ -116,7 +116,7 @@ tcb hosting deploy -e <环境ID>
    ffmpeg -i "C:\Users\Administrator\Desktop\黑客松视频\成品\新版字幕.mp4" -c copy -movflags +faststart "新版字幕-faststart.mp4"
    ```
 
-2. 去掉 `index.html` 里视频标签的 `autoplay`、把 `preload` 改成 `none`，否则每个访客都会自动下载 196 MB。
+2. 现在视频是「进入视口就播放」，换成 196 MB 原片后意味着**每个滚到项目区的人都会开始下载 196 MB**。要么接受这一点（个人版流量够），要么把 `index.html` 末尾脚本里的自动播放改成点击播放。
 
 更省事的替代：原片放云存储 COS / 腾讯云点播 / B 站，页面加一个「观看高清版 ↗」外链，站点只保留 33 MB 预览版，仓库和流量都不受影响。
 
@@ -124,6 +124,8 @@ tcb hosting deploy -e <环境ID>
 
 - **依赖已本地化**：Tailwind（`assets/vendor/tailwind-3.4.17.js`）和 Lucide 图标库已下载到仓库，不再走国外 CDN；Google Fonts 与像素字体改为**非阻塞**加载，国内拿不到时会自动回退到系统字体，不影响排版可用性。
 - **中文文件名/目录名**（`知乎/1.png` 等）浏览器会自动做百分号编码，正常访问；若某天遇到 404，把目录改成英文（如 `projects/zhihu/`）并同步改 `index.html` 里的路径即可，最稳。
-- **视频**：`assets/videos/新版字幕.web.mp4` 是 1920×1080、2 分 52 秒、1.6 Mbps 的网页版（33 MB），已带 faststart，可边下边播。它现在是 `autoplay`，每个访客进入项目区都会自动下载 33 MB；在意流量就把 `index.html` 里视频标签的 `autoplay` 删掉、`preload` 改成 `none`，封面图仍会显示。原片（196 MB）的处理见上一节。
+- **视频**：`assets/videos/新版字幕.web.mp4` 是 1920×1080、2 分 52 秒、1.6 Mbps 的网页版（33 MB），已带 faststart，可边下边播。播放逻辑在 `index.html` 末尾：用 `IntersectionObserver` 监听，**滚动到视频露出 50% 时自动播放，滚出视口自动暂停**；同时 `preload="none"`，没滚到项目区的人**一个字节都不会下载**。用户自己点暂停后不会被自动续播，点播放后恢复自动逻辑；切到后台标签页也会暂停。
+  - 想改触发时机：调脚本里的 `threshold`（0.5 = 露出一半才播，0.3 会更早）。
+  - 原片（196 MB）的处理见上一节。
 - **未纳入仓库的本地文件**：`人物.png`、`人物2.png`、`人物透明底.png`、`人物透明底_裁剪.png`、`抠图预览.png`、`项目助手.jpg`、`简历高清图_20261210/` 首页均未引用，已在 `.gitignore` 排除，避免仓库和流量浪费；需要一起上传时删掉对应行再 `git add -f` 即可。
 - 根路径部署会覆盖该环境根目录下的同名文件；同一环境要放多个站点时，请改用子路径（如 `/portfolio`）并确保页面用相对路径（本项目已满足）。
