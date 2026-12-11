@@ -1183,7 +1183,7 @@
             <!-- Left Interactive Carousel -->
             <div class="min-w-0 space-y-3.5 lg:pt-6">
               <div class="screenshot-viewer">
-                <img data-project-image src="知乎/1.png" alt="项目界面截图，点击放大查看" class="cursor-zoom-in" tabindex="0" role="button" aria-label="放大查看项目截图" loading="lazy" />
+                <img data-project-image src="知乎/1.webp" alt="项目界面截图，点击放大查看" class="cursor-zoom-in" tabindex="0" role="button" aria-label="放大查看项目截图" loading="lazy" />
                 <span class="pointer-events-none absolute left-3 bottom-3 max-w-[calc(100%-1.5rem)] px-3 py-1 rounded-full bg-slate-900/85 text-white text-[11px] font-medium backdrop-blur-sm" data-slide-tag></span>
               </div>
 
@@ -1242,8 +1242,8 @@
           </header>
           <div id="projectPosterDisplay" class="project-poster-display mb-8" role="region" aria-label="图加工作台：串起合作的每一环。绍兴古城手绘地图正反面自动轮播海报。">
             <div class="project-poster-art" aria-hidden="true">
-              <img src="assets/posters/map-front.png" alt="" loading="lazy" />
-              <img class="project-poster-back" src="assets/posters/map-back.png" alt="" loading="lazy" />
+              <img src="assets/posters/map-front.webp" alt="" loading="lazy" />
+              <img class="project-poster-back" src="assets/posters/map-back.webp" alt="" loading="lazy" />
             </div>
             <div class="project-poster-copy">
               <span class="project-poster-kicker">文创代销 · 协同有序</span>
@@ -1256,7 +1256,7 @@
             <!-- Left Interactive Carousel -->
             <div class="min-w-0 space-y-3.5 lg:pt-6">
               <div class="screenshot-viewer">
-                <img data-project-image src="文创平台/1.png" alt="项目界面截图，点击放大查看" class="cursor-zoom-in" tabindex="0" role="button" aria-label="放大查看项目截图" loading="lazy" />
+                <img data-project-image src="文创平台/1.webp" alt="项目界面截图，点击放大查看" class="cursor-zoom-in" tabindex="0" role="button" aria-label="放大查看项目截图" loading="lazy" />
                 <span class="pointer-events-none absolute left-3 bottom-3 max-w-[calc(100%-1.5rem)] px-3 py-1 rounded-full bg-slate-900/85 text-white text-[11px] font-medium backdrop-blur-sm" data-slide-tag></span>
               </div>
 
@@ -1322,7 +1322,7 @@
           <p class="shrink-0 whitespace-nowrap text-[10px] sm:text-xs font-medium text-slate-400">2026.01 — 2026.03</p>
         </header>
         <div id="experienceViewer" class="experience-viewer mb-8" role="region" aria-label="项目库智能助手展示，共七张截图" tabindex="0">
-          <img id="experienceImage" src="项目助手/首页封面.png" alt="Project Manager 项目首页" loading="lazy" />
+          <img id="experienceImage" src="项目助手/首页封面.webp" alt="Project Manager 项目首页" loading="lazy" />
           <button type="button" class="experience-control experience-arrow experience-prev" aria-label="上一张截图"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
           <button type="button" class="experience-control experience-arrow experience-next" aria-label="下一张截图"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
           <div class="experience-control experience-dots" role="group" aria-label="选择展示截图"></div>
@@ -1922,15 +1922,15 @@
         }
       }
       const projectScreenshots = [
-        [["知乎/1.png", "看山集首页 · 真实经验入口"], ["知乎/2.png", "多 Agent 协作讨论"], ["知乎/3.png", "DAG 学习路径与知识来源"], ["知乎/4.png", "知乎原文与经验溯源"]],
-        [["文创平台/1.png", "图加工作台 · 业务总览"], ["文创平台/2.png", "商家对话与供货申请"], ["文创平台/3.png", "人工客服接管与会话协同"], ["文创平台/4.png", "Badcase 归因与评测"], ["文创平台/5.png", "AI 管理中心 · 业务策略"], ["文创平台/6.png", "产品上架与信息维护"], ["文创平台/7.png", "产品目录与库存管理"], ["文创平台/8.png", "商家档案与合作管理"]]
+        [["知乎/1.webp", "看山集首页 · 真实经验入口"], ["知乎/2.webp", "多 Agent 协作讨论"], ["知乎/3.webp", "DAG 学习路径与知识来源"], ["知乎/4.webp", "知乎原文与经验溯源"]],
+        [["文创平台/1.webp", "图加工作台 · 业务总览"], ["文创平台/2.webp", "商家对话与供货申请"], ["文创平台/3.webp", "人工客服接管与会话协同"], ["文创平台/4.webp", "Badcase 归因与评测"], ["文创平台/5.webp", "AI 管理中心 · 业务策略"], ["文创平台/6.webp", "产品上架与信息维护"], ["文创平台/7.webp", "产品目录与库存管理"], ["文创平台/8.webp", "商家档案与合作管理"]]
       ];
       document.querySelectorAll("[data-project-card]").forEach(card => setupScreenshotGallery(card, projectScreenshots[Number(card.dataset.projectCard)]));
       setupScreenshotGallery(document.getElementById("experienceViewer"), [
-        ["项目助手/首页封面.png", "Project Manager 项目首页"],
-        ["项目助手/1.png", "项目问答入口"], ["项目助手/2.png", "检索结果与 AI 总结"],
-        ["项目助手/3.jpg", "原始资料与 ArcMap 空间联动"], ["项目助手/4.png", "检索记录与人工评测"],
-        ["项目助手/5.png", "Prompt 管理"], ["项目助手/6.png", "A/B Test 试验台"]
+        ["项目助手/首页封面.webp", "Project Manager 项目首页"],
+        ["项目助手/1.webp", "项目问答入口"], ["项目助手/2.webp", "检索结果与 AI 总结"],
+        ["项目助手/3.jpg", "原始资料与 ArcMap 空间联动"], ["项目助手/4.webp", "检索记录与人工评测"],
+        ["项目助手/5.webp", "Prompt 管理"], ["项目助手/6.webp", "A/B Test 试验台"]
       ], true);
 
       // 5. Modal & Toast Interactions
