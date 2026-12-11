@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Manager · 厚街项目库 3.0</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0F2544',
+              800: '#142F54',
+              700: '#1D4170',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          boxShadow: {
+            'cta': '0 10px 26px -6px rgba(20, 47, 84, 0.38)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F6F8FB;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 极浅的规划网格与柔和光晕，保持封面简洁又有质感 */
+    .cover-bg {
+      background-color: #F6F8FB;
+      background-image:
+        radial-gradient(circle at 50% 38%, rgba(37, 99, 235, 0.07) 0%, rgba(37, 99, 235, 0) 52%),
+        linear-gradient(to right, rgba(15, 37, 68, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 37, 68, 0.032) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .view-hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen overflow-x-hidden selection:bg-navy-800 selection:text-white">
+
+  <!-- =====================================================================
+       一、简洁居中封面首页（Cover View）
+       接入说明：将此 section 设为默认首页，并在下方 enterWorkspace() 中
+       替换为你的真实路由跳转逻辑。
+       ===================================================================== -->
+  <section id="cover-view" class="cover-bg min-h-screen flex flex-col">
+
+    <!-- 极简顶栏 -->
+    <header class="w-full px-6 sm:px-10 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-navy-900 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          P
+        </div>
+        <span class="font-bold text-[16px] tracking-tight text-slate-900">Project Manager</span>
+      </div>
+
+      <div class="flex items-center gap-2.5 text-xs">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          DeepSeek 已连接
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 text-slate-600 border border-slate-200/80 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          厚街项目库 3.0
+        </span>
+      </div>
+    </header>
+
+    <!-- 居中主内容区 -->
+    <main class="flex-1 flex items-center justify-center px-6 py-12">
+      <div class="max-w-2xl w-full text-center space-y-7 fade-in">
+
+        <!-- 顶部小标签 -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs font-medium text-slate-600 shadow-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-navy-800"></span>
+          <span>城乡规划项目策划研究助手</span>
+        </div>
+
+        <!-- 项目名称 + Slogan -->
+        <div class="space-y-4">
+          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900">
+            Project Manager
+          </h1>
+          <p class="text-xl sm:text-2xl font-semibold text-navy-800 tracking-tight">
+            让每一块规划图斑，可检索、可核验、可溯源
+          </p>
+          <p class="text-sm sm:text-base text-slate-500 max-w-lg mx-auto leading-relaxed">
+            从规划项目库精准定位图斑，联动 ArcMap 高亮并核对原始文件，快速生成有依据的 AI 总结。
+          </p>
+        </div>
+
+        <!-- 核心入口按钮 -->
+        <div class="pt-2">
+          <button
+            id="start-assistant-btn"
+            type="button"
+            class="group inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-semibold text-base shadow-cta transition-all duration-200 cursor-pointer"
+          >
+            <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
+            <span>开启项目问答助手</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"></i>
+          </button>
+        </div>
+
+        <!-- 极简关键词注脚 -->
+        <div class="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-400">
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>
+            GIS 图斑检索
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-slate-400"></i>
+            ArcMap 同步高亮
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            PDF 原文溯源
+          </span>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- 底部留白版权/版本行 -->
+    <footer class="w-full py-5 text-center text-xs text-slate-400">
+      Project Manager · 厚街项目库 3.0
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       二、工作页面跳转占位预览（仅供预览跳转效果，接入项目时可移除）
+       ===================================================================== -->
+  <section id="workspace-view" class="view-hidden min-h-screen flex flex-col bg-[#F5F7FA]">
+    <header class="w-full h-14 bg-white border-b border-slate-200 px-6 flex items-center justify-between">
+      <div class="flex items-center gap-7">
+        <button id="back-logo-btn" type="button" class="flex items-center gap-2.5 cursor-pointer">
+          <div class="w-7 h-7 rounded-md bg-navy-900 text-white flex items-center justify-center font-bold text-xs">P</div>
+          <span class="font-bold text-[15px] text-slate-900">Project Manager</span>
+        </button>
+        <nav class="hidden sm:flex items-center gap-6 h-14 text-sm">
+          <span class="h-full flex items-center border-b-2 border-navy-800 text-slate-900 font-semibold">项目问答助手</span>
+          <span class="text-slate-400">RAG检索</span>
+          <span class="text-slate-400">prompt管理</span>
+        </nav>
+      </div>
+      <button
+        id="back-cover-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-navy-800 bg-slate-100 hover:bg-slate-200/80 transition-colors cursor-pointer"
+      >
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span>返回封面首页</span>
+      </button>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-8 max-w-md w-full text-center space-y-4 shadow-sm">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">已进入项目问答助手</h2>
+        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+          接入项目时，将脚本中的
+          <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">enterWorkspace()</code>
+          替换为你的实际工作页路由即可。
+        </p>
+        <button
+          id="back-cover-main-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-medium transition-colors cursor-pointer"
+        >
+          返回封面首页
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    // =========================================================================
+    // 路由接入函数：交给 GPT 接入现有项目时，只需替换这里的跳转逻辑
+    // =========================================================================
+    function enterWorkspace() {
+      // 示例：接入真实项目时可替换为：
+      // window.location.hash = '#/assistant';
+
+      document.getElementById('cover-view').classList.add('view-hidden');
+      document.getElementById('workspace-view').classList.remove('view-hidden');
+    }
+
+    function returnToCover() {
+      document.getElementById('workspace-view').classList.add('view-hidden');
+      document.getElementById('cover-view').classList.remove('view-hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      document.getElementById('start-assistant-btn').addEventListener('click', enterWorkspace);
+      document.getElementById('back-cover-btn').addEventListener('click', returnToCover);
+      document.getElementById('back-logo-btn').addEventListener('click', returnToCover);
+      document.getElementById('back-cover-main-btn').addEventListener('click', returnToCover);
+    });
+  </script>
+</body>
+</html>

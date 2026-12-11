@@ -1,0 +1,14 @@
+# 统一行尾，避免 Windows 上提交的 CRLF 影响云端 Linux 构建
+* text=auto eol=lf
+
+# 二进制资源不做行尾转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.mp4 binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ico binary

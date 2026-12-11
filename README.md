@@ -1,0 +1,111 @@
+# 茹于飞 · 个人作品集（CloudBase + GitHub 部署指南）
+
+纯静态单页站点，**没有构建步骤**：根目录的 `index.html` 就是最终产物，其余都是静态资源。
+仓库推送到 GitHub 后，用腾讯云开发（CloudBase）**静态网站托管 → Git 仓库部署**，之后每次 push 都能一键/自动更新。
+
+---
+
+## 一、目录结构
+
+```
+个人网站/
+├── index.html              # 首页（唯一入口，已由 portfolio.html 改名）
+├── assets/
+│   ├── vendor/             # 本地化的 Tailwind / Lucide，避免国内访问 CDN 卡顿
+│   ├── videos/             # 项目演示视频（约 33 MB）
+│   ├── posters/  logos/    # 海报、项目 Logo
+│   └── resume.pdf          # 在线简历（导航栏“简历”按钮指向它）
+├── 知乎/  文创平台/  项目助手/   # 各项目截图
+├── 华南理工大学国际校区.jpg 等  # 教育背景插图
+├── Dockerfile / nginx.conf # 仅“云托管（CloudRun）”方案才需要，静态托管可忽略
+├── .gitignore
+└── README.md
+```
+
+> 部署时只需要 `index.html` + `assets/` + 上面这些图片目录，已全部使用**相对路径**，因此站点放在根路径下可以直接访问。
+
+## 二、本地预览（可选，改完先看效果）
+
+```powershell
+cd G:\个人网站
+npx --yes serve -l 4173 .
+# 浏览器打开 http://localhost:4173
+```
+
+---
+
+## 三、推送到 GitHub
+
+1. 打开 https://github.com/new 新建仓库，例如 `portfolio`；
+   - **不要**勾选 “Add a README / .gitignore / license”，保持空仓库；
+   - 可见性建议 **Public**（个人作品集需要给别人看，且 CloudBase 用公开仓库部署最省事）。
+2. 本目录已经初始化好 git 并完成首次提交，只需补上远程地址：
+
+```powershell
+cd G:\个人网站
+
+git remote add origin https://github.com/<你的GitHub用户名>/portfolio.git
+git branch -M main
+git push -u origin main
+```
+
+推送时若要求登录，用 **Personal Access Token**（GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → 勾选 `repo`）作为密码；或先装 GitHub CLI 执行 `gh auth login`。
+
+## 四、CloudBase 静态网站托管 · Git 仓库部署（推荐）
+
+控制台入口：<https://tcb.cloud.tencent.com/dev#/static-hosting>
+
+1. **创建环境**：地域选 **上海**（静态网站托管目前只在上海提供），套餐选按量计费/免费额度即可。
+2. **新建部署 → Git 仓库 → 公开仓库**：
+   - 仓库 URL：`https://github.com/<用户名>/portfolio.git`
+   - 分支：`main`
+3. **构建配置**（本项目无构建，全部留空最省事）：
+
+   | 配置项 | 填写 |
+   | --- | --- |
+   | 项目框架 | 其他 |
+   | 安装命令 | *留空* |
+   | 构建命令 | *留空* |
+   | 构建产物目录 | `.` |
+   | 部署路径 | `/` |
+
+4. 点击**部署**，日志出现 `✔ Successfully uploaded N file(s)`、`Finished, code: 0` 即成功。
+5. 访问默认域名：`https://<环境ID>.tcloudbaseapp.com`
+
+> 只要 `index.html` 在产物目录根部，访问 `/` 就会返回首页；后续在控制台点「重新部署」即可拉取最新代码（部分环境支持配置 push 自动触发）。
+
+## 五、绑定自己的域名（可选）
+
+1. 静态托管 → 设置 → **自定义域名** → 添加域名，按提示到 DNS 添加 CNAME（指向默认域名）。
+2. 域名解析到腾讯云国内节点前必须完成 **ICP 备案**（在腾讯云「网站备案」提交，需域名实名 + 身份证/主体材料，周期约 7–20 个工作日）。
+3. 未备案的域名也能先用默认 `*.tcloudbaseapp.com` 域名访问，分享链接同样可用。
+
+## 六、日常更新流程
+
+```powershell
+cd G:\个人网站
+# 改完内容后
+git add -A
+git commit -m "更新项目经历"
+git push
+```
+
+然后到 CloudBase 控制台点「重新部署」（部署记录里也可以回滚到旧版本）。
+
+## 七、备选方案：云托管（CloudRun）
+
+如果你确实要用「云托管」而不是静态托管（例如需要常驻服务、自定义响应头、Nginx 级重写），仓库里已备好 `Dockerfile` + `nginx.conf`：
+
+1. 云开发控制台 → 云托管 → 新建服务 → 部署方式选 **Git 仓库**，授权/填写 GitHub 仓库 + `main` 分支；
+2. 构建方式选 **Dockerfile**，端口 **80**，规格选最小档（0.25 核 / 0.5 GB）即可；
+3. 部署完成后用云托管提供的默认域名访问；绑定自有域名同样需要 ICP 备案。
+
+> 区别：静态托管按存储+流量计费（个人站基本免费额度内），云托管按实例 CPU/内存计费，长期开着成本更高，纯静态站没必要。
+
+## 八、几点说明
+
+- **依赖已本地化**：Tailwind（`assets/vendor/tailwind-3.4.17.js`）和 Lucide 图标库已下载到仓库，不再走国外 CDN；Google Fonts 与像素字体改为**非阻塞**加载，国内拿不到时会自动回退到系统字体，不影响排版可用性。
+- **中文文件名/目录名**（`知乎/1.png` 等）浏览器会自动做百分号编码，正常访问；若某天遇到 404，把目录改成英文（如 `projects/zhihu/`）并同步改 `index.html` 里的路径即可，最稳。
+- **视频较大**：`assets/videos/新版字幕.web.mp4` 约 33 MB，处于页面下方且 `autoplay`，会消耗流量。建议后续压缩到 5 MB 以内（H.264 + 720p），或换成 B 站/腾讯云点播外链。
+- **未纳入仓库的本地文件**：`人物.png`、`人物2.png`、`人物透明底.png`、`人物透明底_裁剪.png`、`抠图预览.png`、`项目助手.jpg`、`简历高清图_20261210/` 首页均未引用，已在 `.gitignore` 排除，避免仓库和流量浪费；需要一起上传时删掉对应行再 `git add -f` 即可。
+- 根路径部署会覆盖该环境根目录下的同名文件；同一环境要放多个站点时，请改用子路径（如 `/portfolio`）并确保页面用相对路径（本项目已满足）。
