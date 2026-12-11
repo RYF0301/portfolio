@@ -17,7 +17,6 @@
 │   └── resume.pdf          # 在线简历（导航栏“简历”按钮指向它）
 ├── 知乎/  文创平台/  项目助手/   # 各项目截图
 ├── 华南理工大学国际校区.jpg 等  # 教育背景插图
-├── Dockerfile / nginx.conf # 仅“云托管（CloudRun）”方案才需要，静态托管可忽略
 ├── tools/preview.mjs       # 本地预览用静态服务器
 ├── .gitignore
 └── README.md
@@ -61,10 +60,11 @@ git push -u origin main
 控制台入口：<https://tcb.cloud.tencent.com/dev#/static-hosting>
 
 1. **创建环境**：地域选 **上海**（静态网站托管目前只在上海提供），套餐选按量计费/免费额度即可。
-2. **新建部署 → Git 仓库 → 公开仓库**：
+2. **开通静态网站托管**：普通账号需在该页面手动「开通」一次；刚开通时状态显示“初始化中”，等它变成可用再上传。
+3. **新建部署 → Git 仓库 → 公开仓库**：
    - 仓库 URL：`https://github.com/<用户名>/portfolio.git`
    - 分支：`main`
-3. **构建配置**（本项目无构建，全部留空最省事）：
+4. **构建配置**（本项目无构建，全部留空最省事）：
 
    | 配置项 | 填写 |
    | --- | --- |
@@ -74,8 +74,8 @@ git push -u origin main
    | 构建产物目录 | `.` |
    | 部署路径 | `/` |
 
-4. 点击**部署**，日志出现 `✔ Successfully uploaded N file(s)`、`Finished, code: 0` 即成功。
-5. 访问默认域名：`https://<环境ID>.tcloudbaseapp.com`
+5. 点击**部署**，日志出现 `✔ Successfully uploaded N file(s)`、`Finished, code: 0` 即成功。
+6. 访问默认域名：`https://<环境ID>.tcloudbaseapp.com`
 
 > 只要 `index.html` 在产物目录根部，访问 `/` 就会返回首页；后续在控制台点「重新部署」即可拉取最新代码（部分环境支持配置 push 自动触发）。
 
@@ -97,20 +97,33 @@ git push
 
 然后到 CloudBase 控制台点「重新部署」（部署记录里也可以回滚到旧版本）。
 
-## 七、备选方案：云托管（CloudRun）
+## 七、以后想换成 196 MB 原片怎么办（可选）
 
-如果你确实要用「云托管」而不是静态托管（例如需要常驻服务、自定义响应头、Nginx 级重写），仓库里已备好 `Dockerfile` + `nginx.conf`：
+GitHub 单文件上限 100 MB，所以原片**不能走 Git**；但静态托管本身单文件支持到 50 TB，用命令行直接传就行：
 
-1. 云开发控制台 → 云托管 → 新建服务 → 部署方式选 **Git 仓库**，授权/填写 GitHub 仓库 + `main` 分支；
-2. 构建方式选 **Dockerfile**，端口 **80**，规格选最小档（0.25 核 / 0.5 GB）即可；
-3. 部署完成后用云托管提供的默认域名访问；绑定自有域名同样需要 ICP 备案。
+```powershell
+npm i -g @cloudbase/cli
+tcb login
+cd G:\个人网站
+tcb hosting deploy -e <环境ID>
+```
 
-> 区别：静态托管按存储 + 流量计费，个人站一般花费极低（有免费额度）；云托管按实例 CPU/内存计费，实例常驻成本更高，纯静态站没必要。
+两个前提，否则体验会很差：
+
+1. 原片 `moov` 索引在文件末尾（第 205,990,226 字节），浏览器必须**下完整个 196 MB** 才能播第一帧，先做无损重封装（不重新编码，约 10 秒）：
+
+   ```powershell
+   ffmpeg -i "C:\Users\Administrator\Desktop\黑客松视频\成品\新版字幕.mp4" -c copy -movflags +faststart "新版字幕-faststart.mp4"
+   ```
+
+2. 去掉 `index.html` 里视频标签的 `autoplay`、把 `preload` 改成 `none`，否则每个访客都会自动下载 196 MB。
+
+更省事的替代：原片放云存储 COS / 腾讯云点播 / B 站，页面加一个「观看高清版 ↗」外链，站点只保留 33 MB 预览版，仓库和流量都不受影响。
 
 ## 八、几点说明
 
 - **依赖已本地化**：Tailwind（`assets/vendor/tailwind-3.4.17.js`）和 Lucide 图标库已下载到仓库，不再走国外 CDN；Google Fonts 与像素字体改为**非阻塞**加载，国内拿不到时会自动回退到系统字体，不影响排版可用性。
 - **中文文件名/目录名**（`知乎/1.png` 等）浏览器会自动做百分号编码，正常访问；若某天遇到 404，把目录改成英文（如 `projects/zhihu/`）并同步改 `index.html` 里的路径即可，最稳。
-- **视频较大**：`assets/videos/新版字幕.web.mp4` 约 33 MB，处于页面下方且 `autoplay`，会消耗流量。建议后续压缩到 5 MB 以内（H.264 + 720p），或换成 B 站/腾讯云点播外链。
+- **视频**：`assets/videos/新版字幕.web.mp4` 是 1920×1080、2 分 52 秒、1.6 Mbps 的网页版（33 MB），已带 faststart，可边下边播。它现在是 `autoplay`，每个访客进入项目区都会自动下载 33 MB；在意流量就把 `index.html` 里视频标签的 `autoplay` 删掉、`preload` 改成 `none`，封面图仍会显示。原片（196 MB）的处理见上一节。
 - **未纳入仓库的本地文件**：`人物.png`、`人物2.png`、`人物透明底.png`、`人物透明底_裁剪.png`、`抠图预览.png`、`项目助手.jpg`、`简历高清图_20261210/` 首页均未引用，已在 `.gitignore` 排除，避免仓库和流量浪费；需要一起上传时删掉对应行再 `git add -f` 即可。
 - 根路径部署会覆盖该环境根目录下的同名文件；同一环境要放多个站点时，请改用子路径（如 `/portfolio`）并确保页面用相对路径（本项目已满足）。
